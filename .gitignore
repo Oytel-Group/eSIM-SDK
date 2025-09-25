@@ -154,6 +154,9 @@ doc/
 # Bundler
 Gemfile.lock
 
+# Built gems (should be ignored for SDK repo)
+oytel-esim-sdk-*.gem
+
 # === SDK SPECIFIC ===
 # Generated files
 *.generated.*
@@ -199,3 +202,16 @@ config.local.*
 # Documentation builds
 docs/_build/
 site/
+
+# === ADDITIONAL SECURITY ===
+# Never commit real API keys even by accident
+**/sk_live_*
+**/sk_sandbox_*
+api_keys.txt
+.env.production
+.env.staging
+
+# IDE temp files
+*.swp
+*.swo
+.vscode/settings.json
