@@ -157,7 +157,8 @@ export class OytelClient {
 
   constructor(config: OytelConfig) {
     this.apiKey = config.apiKey;
-    this.baseUrl = config.baseUrl || 'https://oytel.co.uk';
+    // Use B2B wholesale platform by default
+    this.baseUrl = config.baseUrl || 'https://oytel.online';
     
     // Auto-detect environment from API key
     if (config.environment) {
@@ -205,7 +206,14 @@ export class OytelClient {
   }
 
   /**
-   * Get all available eSIM plans
+   * Get all available wholesale packages (filtered by access control)
+   */
+  async getPackages(): Promise<any> {
+    return this.request<any>('/b2b/packages');
+  }
+
+  /**
+   * Get all available eSIM plans (alias for getPackages)
    */
   async getPlans(): Promise<PlansResponse> {
     return this.request<PlansResponse>('/plans');
@@ -251,6 +259,49 @@ export class OytelClient {
       throw new OytelError('Failed to fetch OpenAPI spec', response.status);
     }
     return response.text();
+  }
+
+  /**
+   * Get wallet balance
+   */
+  async getWalletBalance(): Promise<{
+    balance: number;
+    currency: string;
+    formatted: string;
+  }> {
+    return this.request<any>('/b2b/wallet/balance');
+  }
+
+  /**
+   * List my orders
+   */
+  async listOrders(params?: { limit?: number; offset?: number }): Promise<any> {
+    const query = new URLSearchParams();
+    if (params?.limit) query.append('limit', params.limit.toString());
+    if (params?.offset) query.append('offset', params.offset.toString());
+    const queryString = query.toString();
+    return this.request<any>(`/b2b/orders${queryString ? '?' + queryString : ''}`);
+  }
+
+  /**
+   * Get package details
+   */
+  async getPackage(packageId: string): Promise<any> {
+    return this.request<any>(`/b2b/packages/${packageId}`);
+  }
+
+  /**
+   * Provision eSIM via B2B platform
+   */
+  async provisionB2BESIM(packageId: string, customerEmail: string, customerName: string): Promise<any> {
+    return this.request<any>('/b2b/provision', {
+      method: 'POST',
+      body: JSON.stringify({
+        package_id: packageId,
+        customer_email: customerEmail,
+        customer_name: customerName
+      }),
+    });
   }
 
   /**

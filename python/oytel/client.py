@@ -28,7 +28,7 @@ class OytelClient:
     def __init__(
         self,
         api_key: str,
-        base_url: str = "https://oytel.co.uk",
+        base_url: str = "https://oytel.online",
         environment: Optional[Literal["sandbox", "production"]] = None,
         timeout: int = 30,
     ):
@@ -37,7 +37,7 @@ class OytelClient:
         
         Args:
             api_key: Your Oytel API key (sk_sandbox_ or sk_live_)
-            base_url: API base URL (default: https://oytel.co.uk)
+            base_url: API base URL (default: https://oytel.online - B2B wholesale platform)
             environment: Force environment (auto-detected from API key if not provided)
             timeout: Request timeout in seconds (default: 30)
             
@@ -277,6 +277,97 @@ class OytelClient:
                 "production": 250.0 if self.environment == "production" else 0.0
             }
         }
+
+    def get_packages(self) -> Dict[str, Any]:
+        """
+        Get all available wholesale packages (filtered by access control).
+        
+        Returns:
+            Dictionary containing available packages
+            
+        Example:
+            >>> packages = client.get_packages()
+            >>> print(f"Found {packages['meta']['total']} packages")
+            >>> for pkg in packages['packages']:
+            ...     print(f"{pkg['name']}: £{pkg['wholesale_price']/100}")
+        """
+        return self._request("GET", "/b2b/packages")
+    
+    def get_wallet_balance(self) -> Dict[str, Any]:
+        """
+        Get current wallet balance.
+        
+        Returns:
+            Dictionary with balance information
+            
+        Example:
+            >>> balance = client.get_wallet_balance()
+            >>> print(f"Balance: {balance['formatted']}")
+        """
+        return self._request("GET", "/b2b/wallet/balance")
+    
+    def list_orders(self, limit: int = 50, offset: int = 0) -> Dict[str, Any]:
+        """
+        List my orders.
+        
+        Args:
+            limit: Maximum number of orders to return
+            offset: Offset for pagination
+            
+        Returns:
+            Dictionary containing orders
+            
+        Example:
+            >>> orders = client.list_orders(limit=10)
+            >>> for order in orders['orders']:
+            ...     print(f"{order['id']}: {order['status']}")
+        """
+        params = {"limit": limit, "offset": offset}
+        return self._request("GET", "/b2b/orders", params=params)
+    
+    def get_package(self, package_id: str) -> Dict[str, Any]:
+        """
+        Get package details.
+        
+        Args:
+            package_id: The package ID
+            
+        Returns:
+            Dictionary containing package details
+        """
+        return self._request("GET", f"/b2b/packages/{package_id}")
+    
+    def provision_b2b_esim(
+        self,
+        package_id: str,
+        customer_email: str,
+        customer_name: str,
+    ) -> Dict[str, Any]:
+        """
+        Provision eSIM via B2B platform.
+        
+        Args:
+            package_id: Package ID to provision
+            customer_email: Customer's email
+            customer_name: Customer's name
+            
+        Returns:
+            Dictionary with provisioning result
+            
+        Example:
+            >>> result = client.provision_b2b_esim(
+            ...     package_id="pkg-T1RfNTAwMDBN-uk",  # White-label package ID
+            ...     customer_email="customer@example.com",
+            ...     customer_name="John Doe"
+            ... )
+            >>> print(f"eSIM ID: {result['esim_id']}")
+        """
+        data = {
+            "package_id": package_id,
+            "customer_email": customer_email,
+            "customer_name": customer_name,
+        }
+        return self._request("POST", "/b2b/provision", json=data)
 
     def close(self):
         """Close the HTTP session."""

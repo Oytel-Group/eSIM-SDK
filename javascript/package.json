@@ -1,0 +1,53 @@
+{
+  "name": "oytel-esim-sdk",
+  "version": "2.1.0",
+  "description": "Official Oytel eSIM JavaScript/TypeScript SDK for B2B wholesale eSIM provisioning and management integration",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "rollup -c",
+    "test": "jest",
+    "test:real": "node test-real-api.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "esim",
+    "oytel",
+    "wholesale",
+    "b2b",
+    "telecommunications",
+    "mobile",
+    "connectivity"
+  ],
+  "author": "Oytel Wholesale <support@oytel.online>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ThePhotoCodeGrapher/Oytel-Mobile.git",
+    "directory": "sdks/javascript"
+  },
+  "homepage": "https://oytel.online/developers",
+  "bugs": {
+    "url": "https://github.com/ThePhotoCodeGrapher/Oytel-Mobile/issues"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "@babel/preset-typescript": "^7.23.0",
+    "@rollup/plugin-babel": "^6.0.4",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-typescript": "^11.1.5",
+    "@types/jest": "^29.5.5",
+    "jest": "^29.7.0",
+    "rollup": "^4.1.4",
+    "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "zod": "^3.22.4"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ]
+}
